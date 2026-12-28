@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#5e1f11">
+  <title>Painel · Bolícias da Julie (demonstração)</title>
+  <link rel="icon" href="img/icone.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=1">
+  <style>
+    body { background: #f6efe7; }
+    .top { background: var(--choc); color: var(--cream); padding: 16px 18px; display: flex; align-items: center; gap: 12px; }
+    .top img { width: 46px; height: 46px; border-radius: 50%; }
+    .top h1 { font-family: var(--display); font-size: 22px; margin: 0; line-height: 1.1; }
+    .top p { margin: 0; font-size: 12.5px; color: var(--rose); }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .stat { background: #fff; border-radius: 14px; padding: 12px 14px; border: 1px solid #eedfd1; }
+    .stat span { font-size: 12.5px; color: var(--muted); }
+    .stat b { display: block; font-size: 22px; color: var(--choc); }
+    .cols { display: grid; gap: 12px; margin-top: 14px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: start; }
+    .col { background: #efe2d4; border-radius: 16px; padding: 10px; min-height: 120px; }
+    .col h2 { font-size: 14px; margin: 2px 4px 10px; display: flex; justify-content: space-between; }
+    .order { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 8px; font-size: 13.5px; border-left: 4px solid var(--pink); animation: pop .3s; }
+    .order.enc { border-left-color: var(--warn); }
+    .order h3 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; gap: 8px; }
+    .order ul { margin: 6px 0; padding-left: 18px; }
+    .order .meta { color: var(--muted); font-size: 12.5px; }
+    .order .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .empty { color: var(--muted); font-size: 13px; padding: 6px; }
+    .cfg { background: #fff; border-radius: 16px; padding: 14px; margin-top: 14px; border: 1px solid #eedfd1; }
+    .cfg h2 { font-family: var(--display); margin: 0 0 4px; font-size: 20px; }
+    .cfg p { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+    .toggles { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+    .info { background: #fff6ea; border: 1px solid #f2d3b3; border-radius: 14px; padding: 12px 14px; font-size: 13.5px; margin-bottom: 12px; }
+    @media print { .demo-bar, .top, .stats, .cfg, .info, .acts, .col h2 { display: none !important; } .cols { display: block; } .order { display: none; } .order.printing { display: block; border: 0; font-size: 14px; } }
+  </style>
+</head>
+<body>
+  <div class="demo-bar">Painel de demonstração · os pedidos feitos neste aparelho aparecem aqui · <a href="index.html">abrir o cardápio</a></div>
+  <header class="top">
+    <img src="img/logo.webp" alt="">
+    <div><h1>Painel da Julie</h1><p>Pedidos ao vivo · Bolícias da Julie</p></div>
+  </header>
+  <div class="wrap">
+    <div class="info">Para ver funcionando: abra o <a href="index.html" target="_blank" rel="noopener">cardápio</a> em outra aba, faça um pedido e volte aqui. O pedido chega com som, e quando você muda o status, a tela do cliente muda junto. Na versão real, o pedido chega no celular da Julie de qualquer lugar.</div>
+    <div class="stats" id="stats"></div>
+    <div class="cols" id="cols"></div>
+    <section class="cfg">
+      <h2>Formas de pagamento</h2>
+      <p>A Julie escolhe o que aparece para o cliente. Pix e cartão caem direto na conta dela pelo Mercado Pago.</p>
+      <div class="toggles" id="pagCfg"></div>
+    </section>
+    <section class="cfg">
+      <h2>Esgotado hoje</h2>
+      <p>Acabou? Um toque e o item aparece como esgotado no cardápio. Na versão completa, o estoque baixa sozinho a cada pedido.</p>
+      <div class="toggles" id="esgCfg"></div>
+    </section>
+    <p style="text-align:center;margin:18px 0"><button class="btn ghost small" id="limpar">Limpar pedidos de demonstração</button></p>
+  </div>
+  <script src="data.js?v=1"></script>
+  <script>
+  (() => {
+    const KEY = "pc_demo_orders_julie", CFG = "pc_julie_cfg";
+    const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+    const COLS = [["novo", "Novos", "Aceitar e preparar", "preparo"], ["preparo", "Em preparo", "Marcar pronto", "pronto"], ["pronto", "Prontos", "Marcar entregue", "entregue"], ["entregue", "Entregues", null, null]];
+    let known = new Set(load(KEY, []).map((o) => o.id));
+
+    function beep() {
+      try {
+        const a = new (window.AudioContext || window.webkitAudioContext)();
+        [0, 0.18].forEach((t) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(0.2, a.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + t + 0.15); o.start(a.currentTime + t); o.stop(a.currentTime + t + 0.16); });
+      } catch {}
+    }
+    function render() {
+      const orders = load(KEY, []);
+      const hoje = new Date().toISOString().slice(0, 10);
+      const ativos = orders.filter((o) => o.status !== "entregue");
+      const fat = orders.reduce((s, o) => s + o.total, 0);
+      const enc = orders.filter((o) => o.encomenda).length;
+      document.getElementById("stats").innerHTML = [
+        ["Pedidos em aberto", ativos.length], ["Encomendas", enc], ["Vendido (demonstração)", brl(fat)],
+        ["Ticket médio", orders.length ? brl(fat / orders.length) : "—"],
+      ].map(([l, v]) => `<div class="stat"><span>${l}</span><b>${v}</b></div>`).join("");
+      document.getElementById("cols").innerHTML = COLS.map(([st, nome, acao, prox]) => {
+        const list = orders.filter((o) => o.status === st).sort((a, b) => a.data.localeCompare(b.data));
+        return `<section class="col"><h2><span>${nome}</span><span>${list.length}</span></h2>${list.length ? list.map((o) => {
+          const [y, m, d] = o.data.split("-");
+          return `<article class="order ${o.encomenda ? "enc" : ""}" data-id="${o.id}">
+            <h3><span>#${o.id} · ${esc(o.nome)}</span><span>${brl(o.total)}</span></h3>
+            <div class="meta">${o.encomenda ? "Encomenda" : "Pronta entrega"} · ${esc(o.receber)} · ${d}/${m}${o.data === hoje ? " (hoje)" : ""} · ${esc(o.pag)}${o.encomenda ? ` · sinal ${brl(o.sinal)}` : ""}</div>
+            <ul>${o.itens.map((l) => `<li><b>${l.qty}×</b> ${esc(l.nome)}${l.escolhas.length ? `<br><span class="meta">${esc(l.escolhas.join(" · "))}</span>` : ""}${l.obs ? `<br><span class="meta">Obs.: ${esc(l.obs)}</span>` : ""}</li>`).join("")}</ul>
+            <div class="meta">WhatsApp: (${o.zap.slice(0, 2)}) ${o.zap.slice(2, -4)}-${o.zap.slice(-4)}</div>
+            <div class="acts">${acao ? `<button class="btn small" data-go="${prox}">${acao}</button>` : ""}<button class="btn small ghost" data-print>Imprimir</button>
+            <a class="btn small ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=55${o.zap}&text=${encodeURIComponent(`Olá, ${o.nome}! Aqui é a Julie, da Bolícias da Julie. Sobre o seu pedido #${o.id}:`)}">WhatsApp</a></div>
+          </article>`;
+        }).join("") : `<p class="empty">Nenhum pedido.</p>`}</section>`;
+      }).join("");
+    }
+    function renderCfg() {
+      const cfg = load(CFG, { pix: true, cartao: true, retirada: true, esgotados: [] });
+      document.getElementById("pagCfg").innerHTML = [["pix", "Pix"], ["cartao", "Cartão de crédito ou débito online"], ["retirada", "Pagar na retirada (só pronta entrega)"]]
+        .map(([k, l]) => `<label class="opt"><span class="n">${l}</span><input type="checkbox" data-pag="${k}" ${cfg[k] ? "checked" : ""}></label>`).join("");
+      document.getElementById("esgCfg").innerHTML = window.CATEGORIAS.flatMap((c) => c.itens).filter((i) => i.kind === "pronta")
+        .map((i) => `<label class="opt"><span class="n">${esc(i.nome)}</span><input type="checkbox" data-esg="${i.id}" ${cfg.esgotados.includes(i.id) ? "checked" : ""}></label>`).join("");
+    }
+    document.addEventListener("change", (e) => {
+      const cfg = load(CFG, { pix: true, cartao: true, retirada: true, esgotados: [] });
+      if (e.target.dataset.pag) {
+        cfg[e.target.dataset.pag] = e.target.checked;
+        if (!cfg.pix && !cfg.cartao && !cfg.retirada) { cfg.pix = true; alert("Deixe pelo menos uma forma de pagamento."); }
+      }
+      if (e.target.dataset.esg) {
+        const id = e.target.dataset.esg;
+        cfg.esgotados = e.target.checked ? [...new Set([...cfg.esgotados, id])] : cfg.esgotados.filter((x) => x !== id);
+      }
+      localStorage.setItem(CFG, JSON.stringify(cfg));
+      renderCfg();
+    });
+    document.addEventListener("click", (e) => {
+      const card = e.target.closest(".order");
+      if (e.target.dataset.go && card) {
+        const orders = load(KEY, []);
+        const o = orders.find((x) => String(x.id) === card.dataset.id);
+        if (o) { o.status = e.target.dataset.go; localStorage.setItem(KEY, JSON.stringify(orders)); render(); }
+      }
+      if (e.target.hasAttribute("data-print") && card) {
+        card.classList.add("printing");
+        window.print();
+        card.classList.remove("printing");
+      }
+      if (e.target.id === "limpar" && confirm("Apagar os pedidos de demonstração deste aparelho?")) { localStorage.removeItem(KEY); known = new Set(); render(); }
+    });
+    window.addEventListener("storage", (e) => {
+      if (e.key === KEY) {
+        const ids = load(KEY, []).map((o) => o.id);
+        if (ids.some((id) => !known.has(id))) beep();
+        known = new Set(ids);
+        render();
+      }
+      if (e.key === CFG) renderCfg();
+    });
+    render();
+    renderCfg();
+  })();
+  </script>
+</body>
+</html>

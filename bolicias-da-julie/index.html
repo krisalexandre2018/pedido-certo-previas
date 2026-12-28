@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#5e1f11">
+  <title>Bolícias da Julie · Cardápio e pedidos</title>
+  <meta name="description" content="Prévia de cardápio digital com pedidos da Bolícias da Julie, confeitaria artesanal em BH.">
+  <link rel="icon" href="img/icone.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+  <div class="demo-bar">Prévia de demonstração feita pela <a href="https://www.boost-ti.com" target="_blank" rel="noopener">Boost TI</a> · nenhum pedido é enviado de verdade · <a href="painel.html">ver o painel da Julie</a></div>
+
+  <header class="hero">
+    <img class="hero-bg" src="img/capa.webp" alt="" aria-hidden="true">
+    <div class="hero-inner">
+      <img class="logo" src="img/logo.webp" alt="Logo Bolícias da Julie" width="104" height="104">
+      <h1>Bolícias da Julie</h1>
+      <p class="slogan">Doces que transformam momentos em felicidade</p>
+      <div class="status" id="status"></div>
+    </div>
+  </header>
+
+  <section class="rules" id="regras" aria-labelledby="regras-titulo">
+    <h2 id="regras-titulo">Antes de pedir</h2>
+    <ul class="rules-grid">
+      <li><b>Pronta entrega</b><span>Segunda, quarta, sábado e domingo, das 14h às 16h.</span></li>
+      <li><b>Encomendas</b><span>Peça com no mínimo 3 dias de antecedência.</span></li>
+      <li class="warn"><b>Sinal de 50%</b><span>A encomenda é anotada e produzida após o sinal de 50% do valor. O sinal não é devolvido em caso de desistência.</span></li>
+      <li><b>Como receber</b><span>Retirada na R. São Paulo, 351, Centro (14h às 18h), ou Uber: você solicita e compartilha a corrida.</span></li>
+      <li><b>Personalizados</b><span>Sabores e decorações são combinados com você, um a um.</span></li>
+      <li><b>Quantidades menores</b><span>Docinhos em 10, 25 ou 50 unidades: preço sob consulta, conforme quantidade, sabor e modelo.</span></li>
+    </ul>
+  </section>
+
+  <nav class="tabs" id="tabs" aria-label="Categorias"></nav>
+  <main id="menu"></main>
+
+  <footer class="foot">
+    <p><b>Bolícias da Julie</b> · confeitaria artesanal<br>R. São Paulo, 351 - Centro, Belo Horizonte - MG</p>
+    <p class="made">Cardápio digital com pedidos · <a href="https://www.boost-ti.com" target="_blank" rel="noopener">feito pela Boost TI</a></p>
+  </footer>
+
+  <button class="cart-bar" id="cartBar" hidden></button>
+
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <button class="sheet-x" data-close aria-label="Fechar">×</button>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+  <script src="data.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
