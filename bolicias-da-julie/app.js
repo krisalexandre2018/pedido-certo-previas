@@ -97,9 +97,9 @@
   function planner() {
     return `<section class="planner" id="festa">
       <h2>Vai fazer uma festa?</h2>
-      <p>Diga quantos convidados e a gente sugere o tamanho do bolo e a quantidade de docinhos.</p>
+      <p>Diga quantos convidados vêm e a gente sugere o tamanho do bolo e a quantidade de docinhos.</p>
       <div class="planner-row">
-        <input class="input" id="convidados" type="number" min="1" max="300" inputmode="numeric" placeholder="Convidados" aria-label="Número de convidados">
+        <input class="input" id="convidados" type="number" min="1" max="300" inputmode="numeric" placeholder="Ex.: 30" aria-label="Número de convidados">
         <button class="btn small" id="planejar" type="button">Calcular</button>
       </div>
       <div class="plan-out" id="planOut"></div>
